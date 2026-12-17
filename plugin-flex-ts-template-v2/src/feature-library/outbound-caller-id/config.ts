@@ -16,6 +16,7 @@ export const getConfig = (): OutboundCallerIdConfig | null => {
     sip_address: config.sip_address,
     sip_config: config.sip_config,
     business_unit_caller_ids: config.business_unit_caller_ids,
+    business_unit_caller_ids_url: config.business_unit_caller_ids_url,
     carrier_prefixes: config.carrier_prefixes,
     number_types: config.number_types,
   };

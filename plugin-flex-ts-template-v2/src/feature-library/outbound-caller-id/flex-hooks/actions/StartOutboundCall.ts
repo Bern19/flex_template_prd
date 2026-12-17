@@ -3,7 +3,7 @@ import * as Flex from '@twilio/flex-ui';
 import { OutboundCallerIdHelper } from '../../helpers/OutboundCallerIdHelper';
 import { FlexActionEvent, FlexAction } from '../../../../types/feature-loader';
 import { getConfig } from '../../config';
-import { SipConfiguration } from '../../types/ServiceConfiguration';
+import { BusinessUnitCallerIds, OutboundCallerIdConfig, SipConfiguration } from '../../types/ServiceConfiguration';
 
 export const actionEvent = FlexActionEvent.before;
 export const actionName = FlexAction.StartOutboundCall;
@@ -13,6 +13,30 @@ interface StartOutboundCallPayload {
   callerId?: string;
 }
 
+const fetchBusinessUnitCallerIds = async (config: OutboundCallerIdConfig): Promise<BusinessUnitCallerIds> => {
+  if (!config.business_unit_caller_ids_url) {
+    return (config.business_unit_caller_ids || {}) as BusinessUnitCallerIds;
+  }
+
+  try {
+    const response = await fetch(config.business_unit_caller_ids_url);
+
+    if (response.ok) {
+      return (await response.json()) as BusinessUnitCallerIds;
+    }
+
+    console.error(
+      'Failed to fetch business unit caller IDs, falling back to inline configuration.',
+      response.status,
+      response.statusText,
+    );
+  } catch (error) {
+    console.error('Error fetching business unit caller IDs, falling back to inline configuration.', error);
+  }
+
+  return (config.business_unit_caller_ids || {}) as BusinessUnitCallerIds;
+};
+
 export const actionHook = function applyRandomCallerIdForDialedNumbers(flex: typeof Flex, _manager: Flex.Manager) {
   flex.Actions.addListener(`${actionEvent}${actionName}`, async (payload: StartOutboundCallPayload, _abortFunction) => {
     const config = getConfig();
@@ -21,8 +45,8 @@ export const actionHook = function applyRandomCallerIdForDialedNumbers(flex: typ
     const { destination } = payload;
     if (!destination) return;
 
-    // Get business unit caller IDs from configuration
-    const businessUnitCallerIds = config.business_unit_caller_ids || {};
+    // Get business unit caller IDs from configuration or remote URL
+    const businessUnitCallerIds = await fetchBusinessUnitCallerIds(config);
 
     // Get caller ID based on destination and business unit
     const { callerId } = OutboundCallerIdHelper.getCallerId(destination, businessUnitCallerIds);
