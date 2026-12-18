@@ -85,6 +85,7 @@ This will generate SIP URIs like: `sip:number@address;edge=singapore;secure=true
 - `business_unit_caller_ids_url`: (string, optional) URL that returns a JSON object in the same shape as `business_unit_caller_ids`
   - If provided, this URL is fetched at call time and its result is used
   - If the fetch fails, the plugin falls back to the inline `business_unit_caller_ids` configuration (if present)
+- `custom_css_url`: (string, optional) Stylesheet URL loaded with `loadCSS` when the plugin initializes. Replaces `FLEX_APP_CUSTOM_CSS`.
 
 ## Dynamic Number Types
 
@@ -153,3 +154,4 @@ Alternatively, you can host this same JSON object remotely and reference it via 
 - `types/ServiceConfiguration.ts`: TypeScript interfaces for configuration
 - `helpers/OutboundCallerIdHelper.ts`: Core logic for caller ID selection and SIP URI formatting
 - `flex-hooks/actions/StartOutboundCall.ts`: Integration with Flex's outbound call action
+- `flex-hooks/events/pluginsInitialized.ts`: Loads `custom_css_url` with `loadCSS`

@@ -32,6 +32,7 @@ export interface OutboundCallerIdConfig {
   carrier_prefixes?: CarrierPrefixes;
   business_unit_caller_ids?: BusinessUnitCallerIds;
   business_unit_caller_ids_url?: string;
+  custom_css_url?: string;
 }
 
 export default OutboundCallerIdConfig;

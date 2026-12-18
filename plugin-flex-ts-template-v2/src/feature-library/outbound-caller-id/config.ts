@@ -19,5 +19,11 @@ export const getConfig = (): OutboundCallerIdConfig | null => {
     business_unit_caller_ids_url: config.business_unit_caller_ids_url,
     carrier_prefixes: config.carrier_prefixes,
     number_types: config.number_types,
+    custom_css_url: config.custom_css_url,
   };
+};
+
+export const getCustomCssUrl = (): string | undefined => {
+  const url = getConfig()?.custom_css_url;
+  return url || undefined;
 };
